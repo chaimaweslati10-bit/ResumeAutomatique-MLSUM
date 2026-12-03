@@ -1,231 +1,300 @@
 # Système de résumé automatique d'articles en français
 
-**Projet de Traitement Automatique du Langage Naturel (TALN)**
+**Projet réalisé dans le cadre du cours de Traitement Automatique du Langage Naturel (TALN).**
+
+**Auteurs :** Oueslati Chaima et Larnaout Hiba
 
 ---
 
-## 1. Présentation du projet
+# 1. Description du projet
 
-Ce projet consiste à concevoir et expérimenter un système de **résumé automatique de textes en français** à l'aide d'un modèle de langage local (LLM).
+## 1.1 Contexte
 
-L'objectif est de générer des résumés d'articles de presse tout en conservant les informations essentielles du texte original, puis de comparer différentes méthodes de génération et d'évaluer leur qualité.
+Avec l'augmentation du volume d'informations disponibles sur Internet, la lecture complète de nombreux articles devient parfois longue et difficile. Le résumé automatique constitue une solution permettant de réduire la quantité d'informations tout en conservant les idées principales d'un texte.
 
-Pour réaliser ce travail, nous utilisons le dataset **MLSUM (Multilingual Summarization)**, qui contient des articles de presse en français accompagnés de résumés de référence.
+Ce projet porte sur la génération automatique de résumés d'articles de presse en français à l'aide d'un modèle de langage (LLM).
 
-Le modèle de langage utilisé est **Qwen 2.5 1.5B**, exécuté localement avec **Ollama**.
+## 1.2 Objectif
 
-### Objectifs
+L'objectif principal est de comparer différentes stratégies de génération de résumés en français et d'évaluer leur qualité à l'aide des métriques ROUGE.
 
-- Préparer et exploiter un dataset de 200 articles en français.
-- Générer automatiquement des résumés selon plusieurs stratégies.
-- Étudier l'influence des paramètres de génération.
-- Évaluer les résumés avec les métriques ROUGE.
-- Analyser les erreurs et les hallucinations produites par le modèle.
-- Comparer les différentes configurations à l'aide de tableaux et de graphiques.
+Pour atteindre cet objectif, nous avons travaillé sur un ensemble de 200 articles français et utilisé le modèle `qwen2.5:1.5b` avec Ollama.
 
-## 2. Méthodologie
+## 1.3 Problématique
 
-Plusieurs approches de résumé automatique sont étudiées.
+Comment générer automatiquement des résumés pertinents d'articles en français, tout en conservant les informations essentielles du texte original ?
 
-### 2.1. Résumé extractif (baseline)
+Nous cherchons également à déterminer quelle stratégie de génération et quelle température permettent d'obtenir les meilleurs résultats selon les métriques ROUGE.
 
-Cette méthode consiste à sélectionner les trois premières phrases de chaque article original afin de construire un résumé de référence simple.
+---
 
-### 2.2. Résumé génératif avec Zero-shot
+# 2. Travail réalisé
 
-Le modèle reçoit uniquement une instruction lui demandant de résumer le texte, sans exemple préalable.
+## 2.1 Préparation du jeu de données
 
-### 2.3. Résumé génératif avec Few-shot
+Nous avons utilisé le jeu de données **MLSUM (Multilingual Summarization)**, disponible sur Hugging Face, à partir de sa version française.
 
-Le modèle reçoit deux exemples de résumés avant de traiter un nouvel article afin de mieux comprendre le format attendu.
+Un échantillon de 200 articles du journal *Le Monde* a été sélectionné pour réaliser les expérimentations.
 
-### 2.4. Résumé avec contrainte de longueur
+Le fichier `mlsum_fr_200.csv` contient notamment les informations suivantes :
 
-Le modèle doit produire un résumé en respectant une limite de longueur définie dans la consigne.
+- `text` : texte original de l'article.
+- `summary` : résumé de référence.
+- `topic` : sujet de l'article.
+- `url` : lien vers l'article.
+- `title` : titre de l'article.
+- `date` : date de publication.
 
-### 2.5. Comparaison des températures
+Un fichier complémentaire `dataset_avec_reference.csv` a également été préparé. Il contient une référence extractive construite à partir des trois premières phrases de chaque article.
 
-Deux températures sont étudiées :
+## 2.2 Environnement et outils utilisés
 
-- **0.2 :** génération plus contrôlée et généralement moins aléatoire.
-- **0.7 :** génération plus variable et créative.
+Les outils et technologies utilisés dans le projet sont :
 
-Cette comparaison permet d'étudier l'influence de la température sur les résultats.
-
-## 3. Outils et technologies
-
-| Outil | Rôle |
+| Outil / Technologie | Utilisation |
 |---|---|
 | Python 3.12 | Langage de programmation |
-| MLSUM | Dataset d'articles en français |
-| Ollama | Exécution locale du modèle |
-| Qwen 2.5 1.5B | Modèle de génération des résumés |
-| Pandas | Manipulation des données |
+| Ollama | Exécution locale du modèle de langage |
+| Qwen 2.5 (1.5B) | Génération automatique des résumés |
+| Pandas | Manipulation et traitement des données |
+| Hugging Face Datasets | Chargement du jeu de données MLSUM |
+| ROUGE | Évaluation automatique des résumés |
+| Matplotlib | Création des graphiques |
 | NLTK | Traitement du texte |
-| ROUGE | Évaluation automatique |
-| Matplotlib | Visualisation des résultats |
+| Excel / CSV | Consultation et vérification des résultats |
 
-## 4. Prérequis
+## 2.3 Modèle de langage
 
-Avant de lancer le projet, il faut disposer de :
+Nous avons utilisé le modèle `qwen2.5:1.5b`, exécuté localement à l'aide d'Ollama.
 
-- Python 3.12 installé.
-- Ollama installé et fonctionnel.
-- Le modèle Qwen 2.5 1.5B téléchargé.
-- Visual Studio Code ou un autre éditeur Python.
-- Une connexion Internet pour télécharger les dépendances et les données lors de la préparation initiale.
+Ce choix permet de générer des résumés sans dépendre d'une API externe.
 
-## 5. Installation
+## 2.4 Méthodes de génération
 
-### Étape 1 : Accéder au dossier du projet
+Trois stratégies de génération ont été étudiées :
 
-```powershell
-cd ResumeAutomatique
-```
+**a. Zero-shot**
 
-### Étape 2 : Créer un environnement virtuel
+Le modèle reçoit directement l'article et une instruction lui demandant de produire un résumé en français, sans exemple préalable.
 
-```powershell
-python -m venv venv312
-```
+**b. Few-shot**
 
-### Étape 3 : Activer l'environnement virtuel
+Le modèle reçoit deux exemples de résumés avant de traiter le nouvel article. Cette approche vise à mieux orienter le comportement du modèle.
 
-```powershell
-.\venv312\Scripts\Activate.ps1
-```
+**c. Contrainte de longueur**
 
-### Étape 4 : Installer les bibliothèques
+Une consigne supplémentaire impose une longueur limitée au résumé afin d'obtenir un résultat plus court et plus concis.
 
-```powershell
-pip install -r requirements.txt
-```
+## 2.5 Comparaison des températures
 
-### Étape 5 : Télécharger le modèle
+Nous avons également étudié l'influence du paramètre `temperature` sur la génération des résumés.
 
-Après avoir installé Ollama :
+Deux valeurs ont été testées :
 
-```powershell
-ollama pull qwen2.5:1.5b
-```
+- **0.2 :** génération plus stable et moins aléatoire.
+- **0.7 :** génération plus variée et plus flexible.
 
-Pour vérifier son installation :
+Cette comparaison permet d'observer l'influence de la température sur les résultats obtenus.
 
-```powershell
-ollama list
-```
+## 2.6 Évaluation automatique avec ROUGE
 
-## 6. Exécution du projet
+Pour comparer les résumés générés aux résumés de référence, nous avons utilisé trois métriques :
 
-Le projet est organisé en plusieurs étapes :
-
-1. Chargement et préparation du dataset MLSUM.
-2. Sélection de 200 articles en français.
-3. Création des résumés extractifs de référence.
-4. Génération des résumés avec les méthodes Zero-shot, Few-shot et contrainte de longueur.
-5. Comparaison des températures 0.2 et 0.7.
-6. Calcul des scores ROUGE.
-7. Vérification manuelle de 20 résumés pour détecter les hallucinations.
-8. Création des tableaux et des graphiques de comparaison.
-
-Les résultats sont enregistrés dans des fichiers CSV et les graphiques dans des fichiers PNG.
-
-## 7. Évaluation et résultats
-
-### 7.1. Évaluation avec ROUGE
-
-Trois métriques sont utilisées :
-
-- **ROUGE-1 :** mesure le chevauchement des mots entre le résumé généré et le résumé de référence.
+- **ROUGE-1 :** mesure le chevauchement des mots individuels.
 - **ROUGE-2 :** mesure le chevauchement des groupes de deux mots consécutifs.
-- **ROUGE-L :** mesure la plus longue sous-séquence commune entre les deux résumés.
+- **ROUGE-L :** mesure la plus longue sous-séquence commune entre les deux textes.
 
-### 7.2. Résultats des trois méthodes de génération
+Les scores sont calculés sur les 200 articles.
 
-Les scores ROUGE moyens obtenus sur les 200 articles sont :
+## 2.7 Vérification humaine des résumés
+
+En complément de l'évaluation automatique, nous avons réalisé une vérification humaine sur un échantillon de 20 articles.
+
+Pour chaque article, les cinq résumés correspondant aux différentes expérimentations ont été examinés, soit 100 résumés au total.
+
+L'objectif est de repérer les informations inventées par le modèle, également appelées hallucinations.
+
+Une annotation manuelle a été utilisée :
+
+- `0` : aucune information inventée détectée.
+- `1` : présence d'au moins une information inventée.
+
+Cette vérification permet de compléter les scores ROUGE par une observation qualitative des résumés.
+
+---
+
+# 3. Résultats obtenus
+
+## 3.1 Comparaison des méthodes de génération
+
+Les scores ROUGE moyens obtenus sur les 200 articles sont les suivants :
 
 | Méthode | ROUGE-1 | ROUGE-2 | ROUGE-L |
 |---|---:|---:|---:|
-| Zero-shot | 0.1980 | 0.0715 | 0.1328 |
-| Few-shot | 0.1943 | 0.0759 | 0.1356 |
-| Contrainte de longueur | **0.2280** | **0.0813** | **0.1557** |
+| Zero-shot | 0.197981 | 0.071470 | 0.132791 |
+| Few-shot | 0.194347 | 0.075941 | 0.135583 |
+| Contrainte de longueur | **0.227957** | **0.081259** | **0.155675** |
 
-La méthode avec contrainte de longueur obtient les meilleurs résultats sur les trois métriques. Elle présente donc la meilleure similarité moyenne avec les résumés de référence selon ROUGE.
+### Analyse des résultats
 
-### 7.3. Comparaison des températures
+La méthode avec contrainte de longueur obtient les meilleurs scores pour les trois métriques ROUGE.
 
-Deux températures ont été comparées afin d'étudier leur influence sur la génération des résumés.
+Elle présente donc les meilleurs résultats selon notre évaluation automatique.
+
+La méthode Few-shot obtient un score ROUGE-2 légèrement supérieur à celui de Zero-shot, tandis que Zero-shot obtient un meilleur ROUGE-1.
+
+![Comparaison des scores ROUGE sur 200 articles](captures/graphique_rouge_200.png)
+
+## 3.2 Comparaison des températures
+
+Les résultats obtenus pour les deux températures sont :
 
 | Température | ROUGE-1 | ROUGE-2 | ROUGE-L |
 |---|---:|---:|---:|
-| 0.2 | **0.1937** | **0.0717** | **0.1286** |
-| 0.7 | 0.1829 | 0.0609 | 0.1186 |
+| 0.2 | **0.193724** | **0.071666** | **0.128558** |
+| 0.7 | 0.182866 | 0.060866 | 0.118552 |
 
-Les résultats montrent que la température 0.2 obtient de meilleurs scores que la température 0.7 sur les trois métriques. Une génération moins aléatoire permet donc d'obtenir une meilleure similarité avec les résumés de référence dans cette expérience.
+### Analyse des résultats
 
-### 7.4. Vérification humaine des hallucinations
+La température 0.2 obtient de meilleurs scores pour les trois métriques.
 
-Une vérification manuelle de **20 résumés** a été réalisée en comparant les informations générées par le modèle avec les articles originaux.
+Dans notre expérimentation, une température plus faible permet donc d'obtenir de meilleurs résultats selon ROUGE.
 
-Pour chaque résumé, les informations incorrectes ou inventées ont été relevées.
+![Comparaison des températures](captures/graphique_temperatures.png)
 
-Les résultats obtenus sont les suivants :
+## 3.3 Exemples d'exécution
 
-| Méthode | Nombre de faits incorrects |
-|---|---:|
-| Zero-shot | 9 |
-| Few-shot | 7 |
-| Contrainte de longueur | 6 |
-| Température 0.2 | 7 |
-| Température 0.7 | 5 |
-| **Total** | **34** |
+Les captures d'écran suivantes illustrent les principales étapes d'exécution du projet, depuis le lancement du modèle de langage jusqu'à la génération et à l'évaluation des résumés.
 
-Au total, **34 faits incorrects** ont été identifiés lors de cette vérification.
 
-La température 0.7 présente le plus petit nombre de faits incorrects dans cet échantillon, tandis que la méthode avec contrainte de longueur présente le meilleur résultat selon les scores ROUGE moyens.
+### a. Exécution du modèle avec Ollama
 
-Ces résultats montrent que les scores ROUGE et la vérification humaine évaluent des aspects différents de la qualité des résumés.
+Cette capture présente le lancement du modèle `qwen2.5:1.5b` à l'aide d'Ollama ainsi qu'un exemple de résumé généré à partir d'un texte en français.
 
-### 7.5. Limites de ROUGE
+**Capture :** `ollama.png` !
 
-Les métriques ROUGE présentent certaines limites, car elles reposent principalement sur le chevauchement des mots entre le résumé généré et le résumé de référence.
+![Exécution du modèle Ollama](captures/ollama.png)
 
-Par exemple, dans l'article concernant le chanteur et guitariste Roky Erickson (article 5), le résumé de référence indique qu'il était l'un des fondateurs du genre musical en 1966 avec son groupe *The 13th Floor Elevators*.
+### b. Génération automatique des résumés
 
-Le résumé généré par la méthode Few-shot reformule cette information en précisant qu'Erickson a commencé sa carrière avec ce groupe, connu pour son style garage et psychédélique.
+Cette capture montre l'exécution du script `generation_200.py`, utilisé pour générer automatiquement les résumés des 200 articles selon les différentes méthodes étudiées. Les résultats sont enregistrés dans le fichier `resultats_200.csv`.
 
-Les scores obtenus pour cet exemple sont :
+**Capture :** `generation.png`
 
-- **ROUGE-1 :** 0.0796
-- **ROUGE-2 :** 0.0250
-- **ROUGE-L :** 0.0597
+![Génération automatique des résumés](captures/generation.png)
 
-Cet exemple montre que ROUGE peut attribuer un score faible à un résumé qui reprend une information avec une formulation différente de celle du texte de référence.
+### c. Évaluation des résumés avec ROUGE
 
-Ainsi, un faible score ROUGE ne signifie pas nécessairement que le résumé est incorrect. Il est donc important de compléter l'évaluation automatique par une vérification humaine afin de contrôler la fidélité des informations et de détecter les éventuelles hallucinations.
+Cette capture présente l'exécution du script `evaluation_rouge.py`, qui calcule les scores moyens ROUGE-1, ROUGE-2 et ROUGE-L afin de comparer les performances des différentes méthodes de génération.
 
-## 8. Limites du projet
+**Capture :** `evaluation.png`
 
-Ce travail présente certaines limites :
+![Évaluation des résumés avec ROUGE](captures/evaluation.png)
 
-- Les résultats dépendent du modèle de langage utilisé.
-- Les résumés peuvent contenir des informations incorrectes ou inventées.
-- Une température différente peut entraîner des variations dans les résultats.
-- ROUGE ne reconnaît pas toujours les reformulations correctes.
-- La vérification manuelle nécessite du temps et reste en partie subjective.
-- L'évaluation humaine porte sur un échantillon limité de 20 résumés.
+---
 
-## 9. Lien du projet GitHub
+# 4. Difficultés rencontrées et solutions apportées
 
-**GitHub Repository :**
+## 4.1 Problèmes de compatibilité des bibliothèques Python
 
-https://github.com/chaimaweslati10-bit/ResumeAutomatique-MLSUM
+Au début du projet, nous avons rencontré des erreurs lors de l'installation et de l'utilisation de certaines bibliothèques, notamment PyArrow et xxhash.
 
-## 10. Auteurs
+Ces problèmes étaient liés à l'environnement Python utilisé initialement (Python 3.14), qui présentait des difficultés de compatibilité avec certaines dépendances du projet.
+**Solution apportée :**
 
-**Réalisé par :**
+Nous avons créé un nouvel environnement virtuel avec Python 3.12, puis installé les versions compatibles des bibliothèques nécessaires. Cette solution nous a permis de poursuivre le développement dans un environnement stable.
 
-- Chaima Oueslati
-- Hiba Larnaout
+## 4.2 Chargement du jeu de données
 
-**Année universitaire : 2026-2027**
+Le chargement initial du jeu de données a présenté des difficultés liées à l'utilisation de certaines versions des bibliothèques et au format des données.
+
+**Solution apportée :**
+
+Nous avons utilisé la version Parquet du jeu de données MLSUM disponible sur Hugging Face, puis préparé un fichier CSV contenant les 200 articles sélectionnés. Cette préparation a facilité la manipulation des données avec Pandas.
+
+## 4.3 Temps nécessaire à la génération des résumés
+
+La génération des résumés avec un modèle exécuté localement nécessite un certain temps de traitement, particulièrement lorsque plusieurs méthodes sont comparées sur 200 articles.
+
+**Solution apportée :**
+
+Nous avons organisé la génération des résultats dans des fichiers CSV et utilisé un mécanisme permettant de détecter les articles déjà traités afin d'éviter de recommencer inutilement les calculs.
+
+## 4.4 Interprétation des résultats ROUGE
+
+Les scores ROUGE ne permettent pas de mesurer parfaitement la qualité sémantique d'un résumé. Un résumé peut être pertinent tout en utilisant des formulations différentes de celles du résumé de référence.
+
+**Solution apportée :**
+
+Nous avons complété l'évaluation automatique par une vérification humaine sur un échantillon de 20 articles afin d'examiner la présence éventuelle d'informations inventées.
+
+---
+
+# 5. Limites du projet
+
+Malgré les résultats obtenus, certaines limites doivent être prises en considération :
+
+- Le jeu de données utilisé est limité à un échantillon de 200 articles.
+- Le projet repose sur un seul modèle de langage, Qwen 2.5 (1.5B).
+- Les scores ROUGE évaluent principalement le chevauchement lexical et ne reflètent pas entièrement la qualité sémantique des résumés.
+- La vérification humaine porte uniquement sur un échantillon de 20 articles.
+- Les résultats peuvent varier selon les paramètres de génération utilisés.
+
+---
+
+# 6. Conclusion et perspectives
+
+Ce projet nous a permis de mettre en place un système de résumé automatique d'articles en français à l'aide d'un modèle de langage exécuté localement.
+
+Nous avons comparé trois stratégies de génération et étudié l'influence de deux valeurs de température. Les résultats obtenus montrent que la méthode avec contrainte de longueur présente les meilleurs scores ROUGE parmi les méthodes testées.
+
+Nous avons également complété l'évaluation automatique par une vérification humaine afin de mieux examiner la qualité des résumés.
+
+Comme perspectives, nous envisageons :
+
+- Tester d'autres modèles de langage.
+- Augmenter la taille du jeu de données.
+- Améliorer les consignes de génération.
+- Utiliser d'autres métriques d'évaluation.
+- Approfondir la vérification de la cohérence et de la fidélité des résumés.
+
+---
+
+# 7. Organisation du projet
+
+Les principaux fichiers utilisés dans le projet sont :
+
+| Fichier | Description |
+|---|---|
+| `mlsum_fr_200.csv` | Jeu de données contenant les 200 articles |
+| `dataset_avec_reference.csv` | Jeu de données avec références extractives |
+| `generation_200.py` | Génération des résumés |
+| `evaluation_rouge.py` | Calcul des scores ROUGE |
+| `comparaison_temperatures.py` | Comparaison des températures |
+| `verification_20_articles.py` | Préparation de la vérification humaine |
+| `resultats_200.csv` | Résultats de génération |
+| `resultats_200_propres.csv` | Résultats nettoyés utilisés pour l'évaluation |
+| `resultats_temperatures.csv` | Résultats de la comparaison des températures |
+| `graphique_rouge_200.png` | Graphique des scores ROUGE |
+| `graphique_temperatures.png` | Graphique de comparaison des températures |
+
+## 7.1 Organisation des captures d'écran
+
+Les captures d'écran et les graphiques du projet sont regroupés dans le dossier `captures/`.
+
+| Fichier | Description |
+|---|---|
+| `ollama.png` | Exécution du modèle Ollama |
+| `generation.png` | Génération automatique des résumés |
+| `evaluation.png` | Évaluation avec les métriques ROUGE |
+| `graphique_rouge_200.png` | Comparaison des méthodes de génération |
+| `graphique_temperatures.png` | Comparaison des températures |
+
+---
+
+# 8. Auteurs et dépôt GitHub
+
+**Auteurs :**
+- Oueslati Chaima
+- Larnaout Hiba
+
