@@ -1,8 +1,8 @@
 # Système de résumé automatique d'articles en français
 
-**Projet réalisé dans le cadre du cours de Traitement Automatique du Langage Naturel (TALN).**
+**Projet réalisé dans le cadre du cours de AI .**
 
-**Auteurs :** Oueslati Chaima et Larnaout Hiba
+
 
 ---
 
@@ -259,42 +259,22 @@ Comme perspectives, nous envisageons :
 - Approfondir la vérification de la cohérence et de la fidélité des résumés.
 
 ---
+## 8. Répartition du travail
 
-# 7. Organisation du projet
+Le projet a été réalisé en binôme, avec une collaboration continue entre les deux membres du groupe, Oueslati Chaima et Larnaout Hiba.
 
-Les principaux fichiers utilisés dans le projet sont :
+Nous avons travaillé ensemble sur l’ensemble des étapes du projet : de la préparation des données à l’évaluation des résultats, en passant par l’implémentation des méthodes de résumé automatique et l’analyse des performances.
 
-| Fichier | Description |
-|---|---|
-| `mlsum_fr_200.csv` | Jeu de données contenant les 200 articles |
-| `dataset_avec_reference.csv` | Jeu de données avec références extractives |
-| `generation_200.py` | Génération des résumés |
-| `evaluation_rouge.py` | Calcul des scores ROUGE |
-| `comparaison_temperatures.py` | Comparaison des températures |
-| `verification_20_articles.py` | Préparation de la vérification humaine |
-| `resultats_200.csv` | Résultats de génération |
-| `resultats_200_propres.csv` | Résultats nettoyés utilisés pour l'évaluation |
-| `resultats_temperatures.csv` | Résultats de la comparaison des températures |
-| `graphique_rouge_200.png` | Graphique des scores ROUGE |
-| `graphique_temperatures.png` | Graphique de comparaison des températures |
+Les décisions, les développements et la rédaction du rapport ont été réalisés conjointement. Chaque membre a ainsi contribué à toutes les phases du travail.
+-----
+## 9. Dépôt GitHub
+Le code source complet du projet est disponible sur GitHub :
+[Consulter le projet ResumeAutomatique-MLSUM](https://github.com/chaimaweslati10-bit/ResumeAutomatique-MLSUM)
 
-## 7.1 Organisation des captures d'écran
 
-Les captures d'écran et les graphiques du projet sont regroupés dans le dossier `captures/`.
-
-| Fichier | Description |
-|---|---|
-| `ollama.png` | Exécution du modèle Ollama |
-| `generation.png` | Génération automatique des résumés |
-| `evaluation.png` | Évaluation avec les métriques ROUGE |
-| `graphique_rouge_200.png` | Comparaison des méthodes de génération |
-| `graphique_temperatures.png` | Comparaison des températures |
-
----
-
-# 8. Auteurs et dépôt GitHub
-
+# 10. Auteurs 
 **Auteurs :**
 - Oueslati Chaima
 - Larnaout Hiba
+
 
